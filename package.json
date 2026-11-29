@@ -1,6 +1,6 @@
 {
   "name": "obsidian-notula-scores",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "description": "Obsidian plugin for rendering and playing Notula music notation snippets.",
@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "notula": "0.7.0",
+    "notula": "0.8.0",
     "smplr": "^1.2.1"
   },
   "devDependencies": {
