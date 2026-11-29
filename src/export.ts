@@ -175,7 +175,7 @@ export function prepareExportSvg(
   const colors = themeColors(stage, theme);
   let themeInk: ((value: string) => boolean) | undefined;
   if (theme !== 'current-theme') {
-    const style = createEl('span').style;
+    const style = createSpan().style;
     const normalize = (value: string) => {
       style.color = '';
       style.color = value;
@@ -510,7 +510,7 @@ function showFallbackMenu(
   button: HTMLButtonElement, select: (action: ExportAction) => void, onClose: () => void,
 ): () => void {
   const doc = button.ownerDocument;
-  const menu = createEl('div', {
+  const menu = createDiv({
     cls: 'notula-obsidian-export-menu',
     attr: {
       role: 'menu',
