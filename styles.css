@@ -1,0 +1,262 @@
+/* Notula Music Scores for Obsidian */
+
+.notula-obsidian-block {
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--background-modifier-border, rgba(128, 128, 128, 0.2));
+  border-radius: 6px;
+  background: var(--background-primary-alt, transparent);
+  color: var(--text-normal, currentColor);
+}
+
+.notula-obsidian-toolbar,
+.notula-obsidian-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.notula-obsidian-toolbar {
+  margin-bottom: 0.35rem;
+}
+
+.notula-obsidian-secondary {
+  position: relative;
+  min-width: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.notula-obsidian-block:hover > .notula-obsidian-toolbar .notula-obsidian-secondary,
+.notula-obsidian-block:focus-within > .notula-obsidian-toolbar .notula-obsidian-secondary,
+.notula-obsidian-toolbar.is-follow-paused .notula-obsidian-secondary,
+.notula-obsidian-secondary.has-sound-status {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .notula-obsidian-secondary {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notula-obsidian-secondary {
+    transition: none;
+  }
+}
+
+.notula-obsidian-toolbar button,
+.notula-obsidian-toolbar select,
+.notula-obsidian-source-bar button {
+  cursor: pointer;
+  min-height: 1.65rem;
+  height: auto;
+  padding: 0.2rem 0.42rem;
+  border: 1px solid var(--background-modifier-border, rgba(128, 128, 128, 0.35));
+  border-radius: 4px;
+  background-color: var(--background-secondary, transparent);
+  color: var(--text-normal, currentColor);
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+.notula-obsidian-toolbar button:hover,
+.notula-obsidian-toolbar select:hover,
+.notula-obsidian-source-bar button:hover {
+  background-color: var(--background-modifier-hover, rgba(128, 128, 128, 0.2));
+}
+
+.notula-obsidian-toolbar button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.notula-obsidian-sound-status {
+  color: var(--text-muted, currentColor);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.notula-obsidian-sound-status[hidden] {
+  display: none;
+}
+
+.notula-obsidian-play-btn {
+  min-width: 1.8rem;
+}
+
+.notula-obsidian-toolbar .notula-obsidian-export-btn {
+  display: inline-grid;
+  flex-shrink: 0;
+  min-width: 1.8rem;
+  place-items: center;
+  padding-inline: 0.3rem;
+}
+
+.notula-obsidian-export-btn > svg {
+  width: 14px;
+  height: 14px;
+}
+
+.notula-obsidian-export-menu {
+  position: absolute;
+  z-index: 10;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  display: grid;
+  gap: 0.125rem;
+  min-width: max-content;
+  padding: 0.25rem;
+  border: 1px solid var(--background-modifier-border, #767676);
+  border-radius: 6px;
+  background: var(--background-primary, #ffffff);
+  box-shadow: var(--shadow-s, 0 2px 8px rgb(0 0 0 / 18%));
+}
+
+.notula-obsidian-export-menu button {
+  justify-content: flex-start;
+  text-align: start;
+}
+
+.notula-obsidian-export-menu button:focus-visible {
+  outline: 2px solid var(--interactive-accent, #2563eb);
+  outline-offset: -2px;
+}
+
+.markdown-source-view.mod-cm6 .cm-preview-code-block .notula-obsidian-toolbar {
+  padding-right: 2.25rem;
+}
+
+.notula-obsidian-toolbar .notula-obsidian-code-btn,
+.notula-obsidian-source-bar .notula-obsidian-copy-btn {
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.notula-obsidian-code-btn {
+  font-family: var(--font-monospace, monospace);
+}
+
+.notula-obsidian-code-btn[aria-pressed="true"] {
+  border-color: var(--interactive-accent, #2563eb);
+}
+
+.notula-obsidian-source {
+  min-width: 0;
+  border: 1px solid var(--background-modifier-border, rgba(128, 128, 128, 0.2));
+  border-radius: 5px;
+  background: var(--code-background, var(--background-secondary, transparent));
+  color: var(--code-normal, var(--text-normal, currentColor));
+}
+
+.notula-obsidian-source-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.25rem 0.35rem 0;
+}
+
+.notula-obsidian-source > pre {
+  margin: 0;
+  padding: 0.35rem 0.6rem 0.6rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-monospace, monospace);
+  background: transparent;
+}
+
+.notula-obsidian-source[hidden],
+.notula-obsidian-stage[hidden] {
+  display: none;
+}
+
+.notula-obsidian-play-btn.is-playing,
+.notula-obsidian-toolbar .notula-obsidian-resume {
+  border-color: var(--interactive-accent, #2563eb);
+}
+
+.notula-obsidian-toolbar .notula-obsidian-resume {
+  border-radius: 999px;
+}
+
+.notula-obsidian-toolbar .notula-obsidian-resume[hidden] {
+  display: none;
+}
+
+.notula-obsidian-stage {
+  width: 100%;
+}
+
+.notula-block svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.notula-obsidian-stage.is-panorama {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-behavior: auto;
+  cursor: grab;
+}
+
+.notula-obsidian-stage.is-panorama > svg {
+  max-width: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.notula-obsidian-stage.is-panning {
+  cursor: grabbing;
+}
+
+.notula-inline svg {
+  display: inline-block;
+  vertical-align: -0.25em;
+}
+
+.notula-score .notula-playing.notula-notehead,
+.notula-score .notula-playing.notula-flag,
+.notula-score .notula-playing.notula-dot,
+.notula-score .notula-playing.notula-accidental,
+.notula-score .notula-playing.notula-stem,
+.notula-score .notula-playing.notula-ledgerLine {
+  fill: var(--interactive-accent, var(--accent, #2563eb)) !important;
+}
+
+.notula-score .notula-playing.notula-graceSlash {
+  stroke: var(--interactive-accent, var(--accent, #2563eb)) !important;
+}
+
+@media print {
+  .notula-obsidian-toolbar,
+  .notula-obsidian-export-menu,
+  .notula-obsidian-source {
+    display: none;
+  }
+
+  .notula-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    color: #000;
+    background: #fff;
+    border: 0;
+  }
+
+  .notula-obsidian-stage[hidden] {
+    display: block;
+  }
+
+  .notula-obsidian-stage.is-panorama {
+    overflow: visible;
+  }
+
+  .notula-obsidian-stage.is-panorama > svg {
+    max-width: 100%;
+  }
+}

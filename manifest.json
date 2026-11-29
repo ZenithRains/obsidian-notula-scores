@@ -1,0 +1,10 @@
+{
+  "id": "notula-scores",
+  "name": "Notula Music Scores",
+  "version": "0.7.0",
+  "minAppVersion": "1.4.0",
+  "description": "Engrave and play music snippets in Markdown notes, with a toggle between score and source.",
+  "author": "Notula Contributors",
+  "authorUrl": "https://github.com/ZenithRains/notula",
+  "isDesktopOnly": false
+}
