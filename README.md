@@ -34,12 +34,12 @@ The **Export theme** setting offers **Print light (white)** by default, **Follow
 
 On desktop, saves normally go to your downloads. On mobile, saves go to the vault’s attachment location. When the attachment path API is unavailable, the plugin saves next to the source note, or in the vault root when the note path is unavailable. Image export works 100% offline with zero network requests.
 
-## Playback and network use
+## Playback and offline privacy
 
-**Grand piano (smplr)** is selected by default under **Sound source**. Rendering and editing scores make zero sample requests. For immediate offline playback, choose **Built-in synth (offline)**, select **Synth** in the block toolbar, or set `% notula: sound=builtin` on the first non-empty line. Use `audio=off` to hide a block’s audio controls. You can switch between the score and `</>` source view during loading or playback.
+This plugin works **100% offline with zero external network requests** — rendering, image export, and Steinway grand piano playback all run locally inside Obsidian.
 
-Grand piano downloads public-domain Steinway audio samples from `smpldsnds.github.io` only when you press **Play** and samples are needed. Requests fetch sample files and send no score text or vault contents. The plugin displays **Loading…** during loading. If samples fail to load, loading reaches the 2.5-second timeout, or the sampled instrument fails during playback, the plugin plays with the built-in synth and shows **Offline fallback**. [Sample host](https://smpldsnds.github.io/sfzinstruments-splendid-grand-piano/)
+**Grand piano (offline)** is selected by default under **Sound source**. It bundles a compact single-file 19-anchor public-domain Steinway Audio Sprite (MP3, cross-platform across desktop and mobile) that is lazily decoded on your first **Play** click and cached in memory for instant playback across all notes. Startup and note browsing incur zero audio decoding overhead.
 
-The `notula/audio` npm entry defaults to the offline synth with zero runtime dependencies. The sampler is bundled into this Obsidian plugin.
+If Web Audio decoding is unavailable on a device, playback automatically falls back to the built-in offline **Felt piano (synth)**. You can also choose **Felt piano (synth)** in **Settings → Notula Music Scores**, or override an individual block with `% notula: sound=builtin` or `% notula: audio=off` on the first non-empty line.
 
-smplr is distributed under the MIT License. AKAI released the SplendidGrandPiano Steinway samples into the public domain. The upstream credits kinwie for sample fixes and SFZ mapping. [smplr](https://github.com/danigb/smplr) · [SplendidGrandPiano](https://github.com/sfzinstruments/SplendidGrandPiano) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Bravura OFL 1.1](OFL.txt)
+AKAI released the SplendidGrandPiano Steinway samples into the public domain; the upstream collection credits kinwie for sample fixes and SFZ mapping. [SplendidGrandPiano](https://github.com/sfzinstruments/SplendidGrandPiano) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Bravura OFL 1.1](OFL.txt)

@@ -10,41 +10,18 @@ The following third-party standards, assets, and software are used in accordance
 - **License**: SIL Open Font License (OFL) 1.1
 - **Local License Text**: `OFL.txt`
 - **Usage**:
-  - Metric constants (`engravingDefaults`, `glyphBBoxes`, `glyphAdvanceWidths`, `glyphsWithAnchors`) extracted from official `redist/Bravura.json` into `spec/smufl-mvp-metrics.json`.
-  - Pre-extracted standalone SVG glyph outlines for the 130 Bravura SMuFL glyphs generated from official `redist/otf/Bravura.otf` into `src/metrics/bravura-glyph-paths.ts` under SIL OFL 1.1 terms.
-  - Font rendering via Bravura WOFF2 under SIL OFL 1.1 terms (preserving copyright notice and Reserved Font Name; font files are not sold individually).
+  - Metric constants (`engravingDefaults`, `glyphBBoxes`, `glyphAdvanceWidths`, `glyphsWithAnchors`) extracted from official `redist/Bravura.json`.
+  - Pre-extracted standalone SVG glyph outlines for the 130 Bravura SMuFL glyphs generated from official `redist/otf/Bravura.otf` under SIL OFL 1.1 terms.
 
 ## 2. SMuFL Specification & Glyph Names (W3C Music Notation Community Group)
 - **Source**: https://github.com/w3c/smufl
 - **Specification**: Standard Music Font Layout (SMuFL)
 - **Usage**: Canonical glyph names and Unicode Private Use Area (PUA) codepoint mappings extracted from `metadata/glyphnames.json`.
 
-## 3. smplr & SplendidGrandPiano (Playground and Obsidian Sound Engine)
-
-- `smplr` 1.2.1 declares the MIT License. The notice below uses the package author, danigb, and the bundled release's 2026 date. [Tagged README](https://github.com/danigb/smplr/blob/v1.2.1/README.md#license) · [Tagged package metadata](https://github.com/danigb/smplr/blob/v1.2.1/package.json) · [Release](https://github.com/danigb/smplr/releases/tag/v1.2.1)
-- `SplendidGrandPiano` uses Steinway samples with four velocity layers. AKAI released the samples into the public domain in early 2000. The upstream collection credits kinwie with fixing the samples, converting them to FLAC, and mapping them to SFZ with ARIA extensions. `smplr` fetches the Ogg or M4A versions from the `smpldsnds` mirror. [smplr piano documentation](https://github.com/danigb/smplr#splendidgrandpiano), [upstream sample credits](https://github.com/sfzinstruments/SplendidGrandPiano), [sample mirror](https://github.com/smpldsnds/sfzinstruments-splendid-grand-piano)
-- The sampler is bundled with the Playground and Obsidian plugin as **Grand Piano (smplr)**, the default in both interfaces. Sample requests to `smpldsnds.github.io` start only on Play when samples are needed. Both interfaces fall back to the built-in synth if loading fails or reaches the 2.5-second timeout. The published `notula/audio` entry defaults to its built-in offline synth and ships without the sampler.
-
-```text
-MIT License
-
-Copyright (c) 2026 danigb
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
+## 3. SplendidGrandPiano Steinway Samples (Public Domain)
+- **Source**: https://github.com/sfzinstruments/SplendidGrandPiano
+- **Mirror**: https://github.com/smpldsnds/sfzinstruments-splendid-grand-piano
+- **License**: Public Domain (released by AKAI into the public domain in early 2000; upstream credits kinwie with sample fixes, FLAC conversion, and SFZ mapping)
+- **Usage**:
+  - This plugin bundles a single-file 19-anchor Steinway Audio Sprite (`assets/piano-sprite.mp3`, 48 kbps joint-stereo MP3) inlined into `main.js` and decoded lazily on first Play.
+  - All rendering, image export, and audio playback run **100% offline with zero external network requests**.

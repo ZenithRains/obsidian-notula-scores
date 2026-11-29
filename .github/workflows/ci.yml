@@ -27,6 +27,6 @@ jobs:
           if (/\bimport\s*\(|innerHTML|\beval\s*\(|\bvault\s*\.\s*config\b|\battachmentFolderPath\b|\bconsole\s*\.\s*(?:warn|log)\b/.test(code)) {
             throw new Error('Forbidden pattern found in main.js');
           }
-          if (!code.includes('Copyright (c) 2026 danigb')) throw new Error('Missing smplr MIT banner');
+          if (!code.includes('SplendidGrandPiano') || !code.includes('SIL OFL 1.1')) throw new Error('Missing third-party attribution banner');
           console.log('main.js compliance verified:', code.length, 'bytes');
           "

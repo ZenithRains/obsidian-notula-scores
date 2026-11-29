@@ -4,14 +4,40 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const notices = readFileSync(resolve(__dirname, 'THIRD_PARTY_NOTICES.md'), 'utf8');
-const smplrLicense = /^```text\n(MIT License[\s\S]*?)\n```$/m.exec(notices)?.[1];
-if (!smplrLicense) throw new Error('Missing smplr MIT license in THIRD_PARTY_NOTICES.md');
+const spritePath = resolve(__dirname, 'assets/piano-sprite.mp3');
+const spriteBase64 = readFileSync(spritePath).toString('base64');
+
+const VIRTUAL_ID = 'virtual:piano-sprite-base64';
+const RESOLVED_VIRTUAL_ID = '\0' + VIRTUAL_ID;
+
+const banner = [
+  '/*!',
+  ' * Notula Music Scores for Obsidian (MIT License)',
+  ' * Bravura music font outlines: Steinberg Media Technologies GmbH (SIL OFL 1.1, see OFL.txt)',
+  ' * SplendidGrandPiano Steinway samples: AKAI Public Domain / kinwie (see THIRD_PARTY_NOTICES.md)',
+  ' */',
+].join('\n');
 
 await build({
   root: __dirname,
+  publicDir: false,
   configFile: false,
   logLevel: 'warn',
+  plugins: [
+    {
+      name: 'inline-piano-sprite-base64',
+      resolveId(id) {
+        if (id === VIRTUAL_ID) return RESOLVED_VIRTUAL_ID;
+        return null;
+      },
+      load(id) {
+        if (id === RESOLVED_VIRTUAL_ID) {
+          return `export default ${JSON.stringify(spriteBase64)};`;
+        }
+        return null;
+      },
+    },
+  ],
   esbuild: { pure: ['console.log', 'console.warn'] },
   build: {
     outDir: __dirname,
@@ -29,7 +55,7 @@ await build({
       output: {
         exports: 'auto',
         inlineDynamicImports: true,
-        banner: `/*! smplr\n${smplrLicense}\n*/`,
+        banner,
       },
     },
   },
