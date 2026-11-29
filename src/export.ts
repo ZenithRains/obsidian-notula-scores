@@ -132,7 +132,7 @@ function solidifyColors(
     }
   }
   for (let i = 0; i < clone.children.length; i++) {
-    solidifyColors(original.children[i]!, clone.children[i]!, colors, theme, color, themeInk);
+    solidifyColors(original.children[i], clone.children[i], colors, theme, color, themeInk);
   }
 }
 
@@ -175,7 +175,7 @@ export function prepareExportSvg(
   const colors = themeColors(stage, theme);
   let themeInk: ((value: string) => boolean) | undefined;
   if (theme !== 'current-theme') {
-    const style = doc.createElement('span').style;
+    const style = createEl('span').style;
     const normalize = (value: string) => {
       style.color = '';
       style.color = value;
@@ -258,7 +258,7 @@ export async function rasterizeSvgToPng(
       img.onload = () => {
         if (signal?.aborted) return;
         try {
-          canvas = doc.createElement('canvas');
+          canvas = createEl('canvas');
           canvas.width = plan.width;
           canvas.height = plan.height;
           const context = canvas.getContext('2d');
@@ -266,10 +266,10 @@ export async function rasterizeSvgToPng(
           context.drawImage(img, 0, 0, plan.width, plan.height);
           if (!signal?.aborted) canvas.toBlob(resolve, 'image/png');
         } catch (error) {
-          reject(error);
+          reject(error instanceof Error ? error : new Error(String(error)));
         }
       };
-      img.onerror = reject;
+      img.onerror = () => reject(new Error('Image load failed'));
       img.src = url;
     });
     if (signal?.aborted) return null;
@@ -290,7 +290,7 @@ export async function copyPng(
 ): Promise<void> {
   if (signal?.aborted) return;
   const clipboard = doc.defaultView?.navigator.clipboard;
-  const ClipboardItemCtor = doc.defaultView?.ClipboardItem ?? globalThis.ClipboardItem;
+  const ClipboardItemCtor = doc.defaultView?.ClipboardItem ?? window.ClipboardItem;
   if (!clipboard?.write || !ClipboardItemCtor) {
     notice(COPY_FAILURE);
     return;
@@ -369,12 +369,16 @@ async function ensureAttachmentFolder(vault: AttachmentVault, path: string, sign
 type RegisterDownloadCleanup = (cleanup: () => void) => () => void;
 
 function downloadFile(doc: Document, blob: Blob, filename: string, registerCleanup?: RegisterDownloadCleanup): boolean {
-  const link = doc.createElement('a');
-  if (!doc.body || !('download' in link) || typeof link.click !== 'function') return false;
+  if (!doc.body) return false;
+  const link = doc.body.createEl('a');
+  if (!('download' in link) || typeof link.click !== 'function') {
+    link.remove();
+    return false;
+  }
   const view = doc.defaultView;
   const urls = view?.URL ?? URL;
-  const setTimer = view?.setTimeout?.bind(view) ?? globalThis.setTimeout;
-  const clearTimer = view?.clearTimeout?.bind(view) ?? globalThis.clearTimeout;
+  const setTimer = view?.setTimeout?.bind(view) ?? window.setTimeout.bind(window);
+  const clearTimer = view?.clearTimeout?.bind(view) ?? window.clearTimeout.bind(window);
   let url: string | undefined;
   let timer: ReturnType<typeof setTimer> | undefined;
   let unregister: (() => void) | undefined;
@@ -394,7 +398,6 @@ function downloadFile(doc: Document, blob: Blob, filename: string, registerClean
     link.href = url;
     link.download = filename;
     link.hidden = true;
-    doc.body.appendChild(link);
     link.click();
     timer = setTimer(cleanup, 10_000);
     unregister = registerCleanup?.(cleanup);
@@ -475,14 +478,17 @@ const ACTIONS: ReadonlyArray<readonly [ExportAction, string]> = [
   ['svg', 'Save SVG'],
 ];
 
-function exportButton(doc: Document): HTMLButtonElement {
-  const button = doc.createElement('button');
-  button.type = 'button';
-  button.className = 'notula-obsidian-export-btn';
-  button.title = 'Export image (PNG / SVG)';
-  button.setAttribute('aria-label', 'Export score image');
-  button.setAttribute('aria-haspopup', 'menu');
-  button.setAttribute('aria-expanded', 'false');
+function exportButton(secondary: HTMLElement, doc: Document): HTMLButtonElement {
+  const button = secondary.createEl('button', {
+    cls: 'notula-obsidian-export-btn',
+    title: 'Export image (PNG / SVG)',
+    attr: {
+      type: 'button',
+      'aria-label': 'Export score image',
+      'aria-haspopup': 'menu',
+      'aria-expanded': 'false',
+    },
+  });
   const icon = doc.createElementNS(SVG_NS, 'svg');
   icon.setAttribute('width', '14');
   icon.setAttribute('height', '14');
@@ -504,10 +510,13 @@ function showFallbackMenu(
   button: HTMLButtonElement, select: (action: ExportAction) => void, onClose: () => void,
 ): () => void {
   const doc = button.ownerDocument;
-  const menu = doc.createElement('div');
-  menu.className = 'notula-obsidian-export-menu';
-  menu.setAttribute('role', 'menu');
-  menu.setAttribute('aria-label', 'Export score image');
+  const menu = createEl('div', {
+    cls: 'notula-obsidian-export-menu',
+    attr: {
+      role: 'menu',
+      'aria-label': 'Export score image',
+    },
+  });
   const close = () => {
     doc.removeEventListener('click', outside, true);
     doc.removeEventListener('keydown', navigate, true);
@@ -519,15 +528,14 @@ function showFallbackMenu(
     const target = event.target as Node | null;
     if (!menu.contains(target) && !button.contains(target)) close();
   };
-  const items = ACTIONS.map(([, label]) => {
-    const item = doc.createElement('button');
-    item.type = 'button';
-    item.tabIndex = -1;
-    item.setAttribute('role', 'menuitem');
-    item.textContent = label;
-    menu.appendChild(item);
-    return item;
-  });
+  const items = ACTIONS.map(([, label]) => menu.createEl('button', {
+    text: label,
+    attr: {
+      type: 'button',
+      tabindex: '-1',
+      role: 'menuitem',
+    },
+  }));
   function activate(event: MouseEvent): void {
     const index = items.indexOf(event.target as HTMLButtonElement);
     const action = ACTIONS[index]?.[0];
@@ -569,7 +577,7 @@ export function mountExportControl<T extends { app?: AttachmentApp }>(
 ): void {
   const { secondary, stage, sourcePath, doc, plugin, getExtraSetting, registerCleanup } = ctx;
   const { Menu, isMobile, notice } = host;
-  const button = exportButton(doc);
+  const button = exportButton(secondary, doc);
   let closeMenu: (() => void) | undefined;
   let disposed = false;
   let activeAbort: AbortController | undefined;
@@ -622,7 +630,7 @@ export function mountExportControl<T extends { app?: AttachmentApp }>(
       for (const [action, label] of ACTIONS) {
         menu.addItem(item => {
           item.setTitle(label);
-          item.onClick(() => activate(action));
+          item.onClick(() => { void activate(action); });
         });
       }
       const { left, bottom } = button.getBoundingClientRect();
@@ -630,10 +638,9 @@ export function mountExportControl<T extends { app?: AttachmentApp }>(
       menu.onHide(onClose);
       menu.showAtPosition({ x: left, y: bottom }, doc);
     } else {
-      closeMenu = showFallbackMenu(button, activate, onClose);
+      closeMenu = showFallbackMenu(button, action => { void activate(action); }, onClose);
     }
   };
-  secondary.appendChild(button);
   button.addEventListener('click', toggle);
   registerCleanup(() => {
     disposed = true;

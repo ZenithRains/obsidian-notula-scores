@@ -1,0 +1,55 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Verify CJS bundle compliance
+        run: |
+          node -e "
+          const fs = require('node:fs');
+          const code = fs.readFileSync('main.js', 'utf8');
+          const reqs = Array.from(code.matchAll(/\brequire\s*\(\s*['\"]([^'\"]+)['\"]\s*\)/g), m => m[1]);
+          if (JSON.stringify(reqs) !== JSON.stringify(['obsidian'])) throw new Error('Unexpected require: ' + JSON.stringify(reqs));
+          if (/\bimport\s*\(|innerHTML|\beval\s*\(|\bvault\s*\.\s*config\b|\battachmentFolderPath\b|\bconsole\s*\.\s*(?:warn|log)\b/.test(code)) {
+            throw new Error('Forbidden pattern found in main.js');
+          }
+          if (!code.includes('Copyright (c) 2026 danigb')) throw new Error('Missing smplr MIT banner');
+          console.log('main.js compliance verified:', code.length, 'bytes');
+          "
+      - name: Generate build provenance attestations
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            main.js
+            styles.css
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" main.js manifest.json styles.css --clobber
+          else
+            gh release create "$TAG" main.js manifest.json styles.css \
+              --title "$TAG" \
+              --generate-notes
+          fi

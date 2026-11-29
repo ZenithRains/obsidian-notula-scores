@@ -220,17 +220,17 @@
   vertical-align: -0.25em;
 }
 
-.notula-score .notula-playing.notula-notehead,
-.notula-score .notula-playing.notula-flag,
-.notula-score .notula-playing.notula-dot,
-.notula-score .notula-playing.notula-accidental,
-.notula-score .notula-playing.notula-stem,
-.notula-score .notula-playing.notula-ledgerLine {
-  fill: var(--interactive-accent, var(--accent, #2563eb)) !important;
+.notula-obsidian-block .notula-obsidian-stage .notula-score .notula-playing.notula-notehead,
+.notula-obsidian-block .notula-obsidian-stage .notula-score .notula-playing.notula-flag,
+.notula-obsidian-block .notula-obsidian-stage .notula-score .notula-playing.notula-dot,
+.notula-obsidian-block .notula-obsidian-stage .notula-score .notula-playing.notula-accidental,
+.notula-obsidian-block .notula-obsidian-stage .notula-score .notula-playing.notula-stem,
+.notula-obsidian-block .notula-obsidian-stage .notula-score .notula-playing.notula-ledgerLine {
+  fill: var(--interactive-accent, var(--accent, #2563eb));
 }
 
-.notula-score .notula-playing.notula-graceSlash {
-  stroke: var(--interactive-accent, var(--accent, #2563eb)) !important;
+.notula-obsidian-block .notula-obsidian-stage .notula-score .notula-playing.notula-graceSlash {
+  stroke: var(--interactive-accent, var(--accent, #2563eb));
 }
 
 @media print {
@@ -241,7 +241,6 @@
   }
 
   .notula-block {
-    break-inside: avoid;
     page-break-inside: avoid;
     color: #000;
     background: #fff;

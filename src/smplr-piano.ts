@@ -1,3 +1,4 @@
+import { requestUrl } from 'obsidian';
 import type { AudioVoiceBackend } from 'notula/audio';
 
 interface SampledPianoOptions {
@@ -36,7 +37,7 @@ export async function createSampledPianoBackend({
     }
   };
   const abortLoad = () => cancelLoad(abortError());
-  const timeout = setTimeout(() => {
+  const timeout = window.setTimeout(() => {
     cancelLoad(new DOMException('Piano sample loading timed out', 'TimeoutError'));
   }, timeoutMs);
   signal?.addEventListener('abort', abortLoad, { once: true });
@@ -53,13 +54,22 @@ export async function createSampledPianoBackend({
       storage: {
         async fetch(url) {
           if (requests.signal.aborted) throw abortError();
-          const response = await fetch(url, { signal: requests.signal });
-          if (!response.ok) throw new Error(`Piano sample request failed (${response.status})`);
-          const contentType = response.headers?.get?.('content-type');
+          const response = await requestUrl({ url, throw: false });
+          if (requests.signal.aborted) throw abortError();
+          if (response.status < 200 || response.status >= 300) {
+            throw new Error(`Piano sample request failed (${response.status})`);
+          }
+          const contentType = Object.entries(response.headers)
+            .find(([key]) => key.toLowerCase() === 'content-type')?.[1];
           if (contentType && /^(text\/|application\/(json|xml))/i.test(contentType)) {
             throw new Error(`Unexpected piano sample content type: ${contentType}`);
           }
-          return response;
+          return {
+            status: response.status,
+            arrayBuffer: () => Promise.resolve(response.arrayBuffer),
+            json: () => Promise.resolve(response.json),
+            text: () => Promise.resolve(response.text),
+          };
         },
       },
     });
@@ -158,7 +168,7 @@ export async function createSampledPianoBackend({
       dispose,
     };
   } finally {
-    clearTimeout(timeout);
+    window.clearTimeout(timeout);
     signal?.removeEventListener('abort', abortLoad);
   }
 }
