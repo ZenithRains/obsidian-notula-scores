@@ -215,9 +215,8 @@
   cursor: grabbing;
 }
 
-.notula-inline svg {
-  display: inline-block;
-  vertical-align: -0.25em;
+.notula-inline-editable {
+  cursor: text;
 }
 
 .notula-obsidian-block .notula-obsidian-stage .notula-score .notula-playing.notula-notehead,
@@ -241,6 +240,7 @@
   }
 
   .notula-block {
+    break-inside: avoid;
     page-break-inside: avoid;
     color: #000;
     background: #fff;
